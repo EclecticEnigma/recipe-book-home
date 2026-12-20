@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recipe Book</title>
+<meta name="theme-color" content="#fbf7f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Recipes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #fbf7f2; color: #2a2421; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #fbf7f2; }
+  #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #b8501f; color: #fff; }
+  @media (prefers-color-scheme: dark) { html, body, iframe { background: #15171c; color: #eef0f4; } }
+</style>
+</head>
+<body>
+<div id="off" role="alert"><div><p>You are offline.<br>The Recipe Book needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<script>
+// The Recipe Book itself is a Google Apps Script web app. This page only gives it an icon and a full-screen
+// home-screen app; sign-in and every recipe stay on the Google side.
+var APP = 'https://script.google.com/macros/s/AKfycbwILQD9iJxcTOJMoEzhFJl1yXc3gMYnVum-EPndsojjigQTr7pnuyrZDwtTjI6LYfVn/exec';
+if (!navigator.onLine) {
+  document.getElementById('off').style.display = 'flex';
+} else {
+  var r = new URLSearchParams(location.search).get('r');
+  var f = document.createElement('iframe');
+  f.title = 'Recipe Book';
+  f.allow = 'clipboard-write; camera';
+  f.src = APP + (r && /^[0-9a-f]{32}$/i.test(r) ? '?r=' + r : '');
+  document.body.appendChild(f);
+}
+addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
